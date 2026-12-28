@@ -47,6 +47,26 @@ jobs:
           print("aoe-plugin.toml parses as TOML")
           PY
 
+      - name: Validate generated workflows
+        working-directory: ${{ env.GEN_DIR }}
+        run: |
+          python3 - <<'PY'
+          import yaml
+          from pathlib import Path
+
+          workflows = Path(".github/workflows")
+          names = {path.name for path in workflows.glob("*.yml")}
+          expected = {"checks.yml", "release.yml", "pr-title-check.yml"}
+          if names != expected:
+              raise SystemExit(f"unexpected generated workflows: {sorted(names)}")
+          for path in sorted(workflows.glob("*.yml")):
+              text = path.read_text(encoding="utf-8")
+              if "__PROJECT_SLUG__" in text:
+                  raise SystemExit(f"unreplaced placeholder in {path}")
+              yaml.safe_load(text)
+              print(f"parsed {path}")
+          PY
+
       # --- Python ---
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: matrix.runtime == 'python'

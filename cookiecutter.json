@@ -6,7 +6,14 @@
     "description": "An Agent of Empires plugin.",
     "author_name": "Your Name",
     "version": "0.1.0",
-    "runtime": ["python", "node", "rust"],
+    "runtime": [
+        "python",
+        "node",
+        "rust"
+    ],
     "aoe_api_version": "6",
-    "aoe_version": ">=1.11.0, <2.0.0"
+    "aoe_version": ">=1.11.0, <2.0.0",
+    "_copy_without_render": [
+        ".github/workflows/*"
+    ]
 }

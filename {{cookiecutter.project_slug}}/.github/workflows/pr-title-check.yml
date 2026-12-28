@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: amannn/action-semantic-pull-request@v6
         env:
-          GITHUB_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw %}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           # Keep in sync with cliff.toml commit_parsers.
           types: |
@@ -37,5 +37,5 @@ jobs:
           requireScope: false
           subjectPattern: ^[^A-Z].+$
           subjectPatternError: |
-            The subject "{% raw %}{subject}{% endraw %}" in the PR title should start
+            The subject "{subject}" in the PR title should start
             with a lowercase character (Conventional Commits style).
