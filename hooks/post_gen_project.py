@@ -6,7 +6,10 @@ project directory. This hook:
 
   1. appends the selected runtime's gitignore fragment to the root .gitignore,
   2. moves the selected `_runtimes/<runtime>/` contents up to the project root,
-  3. deletes the entire `_runtimes/` staging directory.
+  3. deletes the entire `_runtimes/` staging directory,
+  4. keeps only the selected runtime's `checks-<runtime>.yml` and
+     `release-<runtime>.yml` workflows, renaming them to `checks.yml` and
+     `release.yml`, and fills their `__PROJECT_SLUG__` placeholder.
 
 It is deterministic and offline: it never installs dependencies or touches the
 network. Building the worker happens later, when Agent of Empires installs the
@@ -21,6 +24,7 @@ import sys
 from pathlib import Path
 
 RUNTIME = "{{ cookiecutter.runtime }}"
+SLUG = "{{ cookiecutter.project_slug }}"
 VALID_RUNTIMES = {"python", "node", "rust"}
 
 
@@ -44,6 +48,26 @@ def promote_runtime_payload(project_root: Path, selected_dir: Path) -> None:
         shutil.move(str(child), str(target))
 
 
+def select_workflows(project_root: Path) -> None:
+    workflows = project_root / ".github" / "workflows"
+    for prefix in ("checks", "release"):
+        for runtime in VALID_RUNTIMES:
+            candidate = workflows / f"{prefix}-{runtime}.yml"
+            if runtime == RUNTIME:
+                target = workflows / f"{prefix}.yml"
+                target.write_text(
+                    candidate.read_text(encoding="utf-8").replace("__PROJECT_SLUG__", SLUG),
+                    encoding="utf-8",
+                )
+                candidate.unlink()
+            else:
+                candidate.unlink()
+    for workflow in workflows.glob("*.yml"):
+        text = workflow.read_text(encoding="utf-8")
+        if "__PROJECT_SLUG__" in text:
+            workflow.write_text(text.replace("__PROJECT_SLUG__", SLUG), encoding="utf-8")
+
+
 def main() -> None:
     project_root = Path.cwd()
 
@@ -57,6 +81,7 @@ def main() -> None:
 
     append_gitignore_fragment(project_root, selected_dir)
     promote_runtime_payload(project_root, selected_dir)
+    select_workflows(project_root)
     shutil.rmtree(runtimes_dir)
 
     print(f"Generated an Agent of Empires plugin using the {RUNTIME} runtime.")
