@@ -59,13 +59,7 @@ def select_workflows(project_root: Path) -> None:
                     candidate.read_text(encoding="utf-8").replace("__PROJECT_SLUG__", SLUG),
                     encoding="utf-8",
                 )
-                candidate.unlink()
-            else:
-                candidate.unlink()
-    for workflow in workflows.glob("*.yml"):
-        text = workflow.read_text(encoding="utf-8")
-        if "__PROJECT_SLUG__" in text:
-            workflow.write_text(text.replace("__PROJECT_SLUG__", SLUG), encoding="utf-8")
+            candidate.unlink()
 
 
 def main() -> None:

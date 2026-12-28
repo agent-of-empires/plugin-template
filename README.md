@@ -61,8 +61,9 @@ satisfy the same JSON-RPC worker contract. They are not full reference plugins.
 `hooks/post_gen_project.py` promotes the selected `_runtimes/<runtime>/` payload
 to the project root after generation. Generated workflows under
 `.github/workflows/` are copied without Jinja rendering and selected per runtime
-by the hook, so `{{cookiecutter.project_slug}}` is watched by Dependabot's
-`github-actions` ecosystem and their action pins stay current.
+by the hook. The template's Dependabot config watches
+`{{cookiecutter.project_slug}}/.github/workflows`, so their action pins stay
+current.
 `.github/workflows/test-template.yml` generates and builds all three runtimes on
 every push and parses the generated workflows, which is what keeps the unproven
 Node and Rust payloads honest. Run it locally before opening a PR:

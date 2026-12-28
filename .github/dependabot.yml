@@ -22,7 +22,7 @@ updates:
         update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
-    directory: "/{{cookiecutter.project_slug}}"
+    directory: "/{{cookiecutter.project_slug}}/.github/workflows"
     schedule:
       interval: "weekly"
       day: "monday"
