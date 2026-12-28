@@ -10,6 +10,9 @@ updates:
       time: "06:00"
       timezone: "Etc/UTC"
     open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github_actions"
     commit-message:
       prefix: "chore"
       include: "scope"
