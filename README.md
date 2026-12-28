@@ -37,6 +37,7 @@ Every generated plugin shares the same Agent of Empires scaffolding:
   `status` command and clean shutdown on EOF,
 - language-native build, lint, type-check, and test tooling,
 - GitHub Actions for checks, PR-title linting, and tagged releases,
+- `.github/dependabot.yml` for weekly GitHub Actions updates,
 - `.pre-commit-config.yaml`, `.editorconfig`, `cliff.toml`, and a CodeRabbit config.
 
 The runtime command is always **plugin-relative** (it lives under `.aoe-build/`),
