@@ -129,6 +129,8 @@ The merge creates a tag and draft release. GitHub Actions checks that exact
 commit, attaches the source archive and SHA-256 checksum, then publishes.
 Retry an unpublished draft with `gh workflow run release.yml --ref main -f tag=vX.Y.Z`.
 Do not move release tags.
+If GitHub refuses to publish an older draft after workflow files changed on
+`main`, leave it unpublished and ask a maintainer to review the pinned release.
 
 To get listed in the Agent of Empires featured index, see the authoring guide's
 publishing section.

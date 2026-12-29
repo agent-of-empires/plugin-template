@@ -156,6 +156,6 @@ jobs:
           draft=$(verify_draft)
           jq -e --args '.assets as $assets | all($ARGS.positional[]; . as $id |
             any($assets[]; (.id | tostring) == $id and .state == "uploaded"))' "${uploaded[@]}" <<< "$draft" > /dev/null
-          # With the exact tag already present, this target does not create or move it.
-          gh api -X PATCH "$endpoint" -f target_commitish=main -F draft=false \
+          gh api -X PATCH "$endpoint" -f tag_name="$RELEASE_TAG" \
+            -f target_commitish="$RELEASE_SHA" -F draft=false \
             | jq -e --arg tag "$RELEASE_TAG" 'select((.draft | not) and .tag_name == $tag).html_url'
