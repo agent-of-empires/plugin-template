@@ -36,9 +36,9 @@ Every generated plugin shares the same Agent of Empires scaffolding:
 - a worker that speaks JSON-RPC 2.0 over newline-delimited JSON on stdio, with a
   `status` command and clean shutdown on EOF,
 - language-native build, lint, type-check, and test tooling,
-- GitHub Actions for checks, PR-title linting, and tagged releases,
+- GitHub Actions for checks, PR-title linting, and Release Please releases,
 - `.github/dependabot.yml` for weekly GitHub Actions updates,
-- `.pre-commit-config.yaml`, `.editorconfig`, `cliff.toml`, and a CodeRabbit config.
+- `.pre-commit-config.yaml`, `.editorconfig`, and a CodeRabbit config.
 
 The runtime command is always **plugin-relative** (it lives under `.aoe-build/`),
 so the Agent of Empires daemon never depends on your shell `PATH` to launch the
@@ -61,8 +61,8 @@ satisfy the same JSON-RPC worker contract. They are not full reference plugins.
 
 `hooks/post_gen_project.py` promotes the selected `_runtimes/<runtime>/` payload
 to the project root after generation. Generated workflows under
-`.github/workflows/` are copied without Jinja rendering and selected per runtime
-by the hook. The template's Dependabot config watches
+`.github/workflows/` are copied without Jinja rendering. The hook selects
+the runtime's checks; the release workflows are shared. Dependabot watches
 `{{cookiecutter.project_slug}}/.github/workflows`, so their action pins stay
 current.
 `.github/workflows/test-template.yml` generates and builds all three runtimes on

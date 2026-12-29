@@ -119,10 +119,19 @@ and the [plugin API reference](https://agent-of-empires.com/docs/api/plugin-api/
 
 ## Release
 
-Push a `v{{ cookiecutter.version }}`-style tag to run the release workflow: it
-runs checks, generates the changelog from conventional commits, and publishes a
-GitHub Release with a source archive and `sha256`. To get listed in the Agent of
-Empires featured index, see the authoring guide's publishing section.
+Allow GitHub Actions to create pull requests in your repository's Actions
+settings. Release Please uses Conventional Commits on `main` to propose version
+and changelog updates; the first release version is `{{ cookiecutter.version }}`.
+If GitHub requests approval to run the bot's checks, select **Approve workflows
+to run** on the latest commit. Review the release PR and merge after CI passes.
+
+The merge creates a tag and draft release. GitHub Actions checks that exact
+commit, attaches the source archive and SHA-256 checksum, then publishes.
+Retry an unpublished draft with `gh workflow run release.yml --ref main -f tag=vX.Y.Z`.
+Do not move release tags.
+
+To get listed in the Agent of Empires featured index, see the authoring guide's
+publishing section.
 
 ## License
 

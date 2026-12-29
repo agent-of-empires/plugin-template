@@ -7,9 +7,7 @@ project directory. This hook:
   1. appends the selected runtime's gitignore fragment to the root .gitignore,
   2. moves the selected `_runtimes/<runtime>/` contents up to the project root,
   3. deletes the entire `_runtimes/` staging directory,
-  4. keeps only the selected runtime's `checks-<runtime>.yml` and
-     `release-<runtime>.yml` workflows, renaming them to `checks.yml` and
-     `release.yml`, and fills their `__PROJECT_SLUG__` placeholder.
+  4. keeps the selected runtime's checks and fills the release archive name.
 
 It is deterministic and offline: it never installs dependencies or touches the
 network. Building the worker happens later, when Agent of Empires installs the
@@ -50,16 +48,18 @@ def promote_runtime_payload(project_root: Path, selected_dir: Path) -> None:
 
 def select_workflows(project_root: Path) -> None:
     workflows = project_root / ".github" / "workflows"
-    for prefix in ("checks", "release"):
-        for runtime in VALID_RUNTIMES:
-            candidate = workflows / f"{prefix}-{runtime}.yml"
-            if runtime == RUNTIME:
-                target = workflows / f"{prefix}.yml"
-                target.write_text(
-                    candidate.read_text(encoding="utf-8").replace("__PROJECT_SLUG__", SLUG),
-                    encoding="utf-8",
-                )
+    for runtime in VALID_RUNTIMES:
+        candidate = workflows / f"checks-{runtime}.yml"
+        if runtime == RUNTIME:
+            candidate.rename(workflows / "checks.yml")
+        else:
             candidate.unlink()
+
+    release = workflows / "release.yml"
+    release.write_text(
+        release.read_text(encoding="utf-8").replace("__PROJECT_SLUG__", SLUG),
+        encoding="utf-8",
+    )
 
 
 def main() -> None:
