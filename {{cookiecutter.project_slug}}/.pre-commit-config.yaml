@@ -19,7 +19,8 @@ repos:
         stages: [commit-msg]
         args: [--verbose, feat, fix, perf, security, revert,
                chore, build, ci, docs, style, refactor, test]
-{% if cookiecutter.runtime == "python" %}
+# Runtime selectors are YAML comments so Dependabot can parse the template.
+# {% if cookiecutter.runtime == "python" %}
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.15.19
     hooks:
@@ -37,7 +38,7 @@ repos:
     hooks:
       - id: uv-sync
       - id: uv-lock
-{% elif cookiecutter.runtime == "node" %}
+# {% elif cookiecutter.runtime == "node" %}
   - repo: local
     hooks:
       - id: eslint
@@ -47,7 +48,7 @@ repos:
         files: \.ts$
         pass_filenames: false
         args: ["src"]
-{% elif cookiecutter.runtime == "rust" %}
+# {% elif cookiecutter.runtime == "rust" %}
   - repo: local
     hooks:
       - id: cargo-fmt
@@ -62,4 +63,4 @@ repos:
         language: system
         files: \.rs$
         pass_filenames: false
-{% endif %}
+# {% endif %}
