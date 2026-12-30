@@ -113,12 +113,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ env.RELEASE_SHA }}
+          ref: refs/heads/main
           fetch-depth: 0
           persist-credentials: false
       - name: Build source archive
         run: |
           set -euo pipefail
+          git merge-base --is-ancestor "$RELEASE_SHA" HEAD
+          git checkout --detach "$RELEASE_SHA"
           python3 - "$RELEASE_TAG" <<'PY'
           import ast
           import json
