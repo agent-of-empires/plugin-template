@@ -17,12 +17,14 @@ language-specific dev commands.
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 from pathlib import Path
 
 RUNTIME = "{{ cookiecutter.runtime }}"
 SLUG = "{{ cookiecutter.project_slug }}"
+VERSION = {{ cookiecutter.version | tojson }}
 VALID_RUNTIMES = {"python", "node", "rust"}
 
 
@@ -67,6 +69,9 @@ def main() -> None:
 
     if RUNTIME not in VALID_RUNTIMES:
         sys.exit(f"Invalid runtime {RUNTIME!r}; expected one of {sorted(VALID_RUNTIMES)}")
+
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", VERSION):
+        sys.exit(f"Invalid version {VERSION!r}; expected a stable X.Y.Z version.")
 
     runtimes_dir = project_root / "_runtimes"
     selected_dir = runtimes_dir / RUNTIME

@@ -24,6 +24,8 @@ jobs:
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag: ${{ steps.release.outputs.tag_name }}
+      release_id: ${{ steps.release.outputs.id }}
+      release_sha: ${{ steps.release.outputs.sha }}
     steps:
       # GitHub queues CI on bot-created PRs until a maintainer approves the run.
       - id: release
@@ -39,3 +41,5 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       tag: ${{ needs.prepare.outputs.tag }}
+      release_id: ${{ needs.prepare.outputs.release_id }}
+      release_sha: ${{ needs.prepare.outputs.release_sha }}

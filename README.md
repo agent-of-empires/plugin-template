@@ -18,6 +18,7 @@ cookiecutter gh:agent-of-empires/plugin-template
 You will be prompted for the plugin name, id, description, and a `runtime`
 (`python`, `node`, or `rust`). Everything else is derived. The generated
 project contains only the runtime you picked.
+Set `version` to a stable `X.Y.Z` version; prerelease and build suffixes are not supported.
 
 Non-interactive (handy for scripts and CI):
 

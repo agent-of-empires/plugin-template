@@ -122,21 +122,26 @@ and the [plugin API reference](https://agent-of-empires.com/docs/api/plugin-api/
 Allow GitHub Actions to create pull requests in your repository's Actions
 settings. Release Please uses Conventional Commits on `main` to propose version
 and changelog updates; the first release version is `{{ cookiecutter.version }}`.
+Only stable `X.Y.Z` versions are supported. Before releasing, enforce tag
+rulesets that restrict updates and deletions for `v*` tags. Allow release tag
+creation, but do not grant the release automation bypass for updates or deletions.
 If GitHub requests approval to run the bot's checks, select **Approve workflows
 to run** on the latest commit. Review the release PR and merge after CI passes.
 
 The merge creates a tag and draft release. GitHub Actions checks that exact
 commit, attaches the source archive and SHA-256 checksum, then publishes.
 Retry an unpublished draft with `gh workflow run release.yml --ref main -f tag=vX.Y.Z`.
-Do not move release tags.
+Retry reuses matching attachments without replacing existing files. An older
+release does not replace a newer stable release as Latest.
 If Release Please fails before creating a draft, fix the failure and rerun
 **Release Please** from `main` (`gh workflow run release-please.yml --ref main`).
 Use `release.yml` only after a draft exists. If a tag exists but the draft
 cannot be recovered, leave the tag unchanged and ask a maintainer to recover
 the draft for that exact commit.
 
-If GitHub refuses to publish an older draft after workflow files changed on
-`main`, leave it unpublished and ask a maintainer to review the pinned release.
+If the draft and `main` differ in workflow files, or if the draft has invalid
+or unexpected attachments, publication leaves its attachments untouched. Ask
+a maintainer to review the pinned release.
 
 To get listed in the Agent of Empires featured index, see the authoring guide's
 publishing section.
