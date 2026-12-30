@@ -37,6 +37,26 @@ jobs:
           cookiecutter . --no-input -o "${{ runner.temp }}/out" \
             runtime=${{ matrix.runtime }} plugin_name="CI Demo"
 
+      - name: Validate source and generated hook configuration
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          import yaml
+
+          source = Path("{{cookiecutter.project_slug}}")
+          shared = yaml.safe_load((source / ".pre-commit-config.yaml").read_text())
+          runtime = source / "_runtimes" / os.environ["RUNTIME"]
+          hooks = yaml.safe_load((runtime / ".pre-commit-config.yaml").read_text())
+          generated = Path(os.environ["GEN_DIR"]) / ".pre-commit-config.yaml"
+          shared["repos"].extend(hooks["repos"])
+          if yaml.safe_load(generated.read_text()) != shared:
+              raise SystemExit("Generated hooks differ from shared and selected runtime hooks")
+          PY
+
       - name: Reject prerelease versions
         run: |
           if output=$(cookiecutter . --no-input -o "$RUNNER_TEMP/invalid" \
