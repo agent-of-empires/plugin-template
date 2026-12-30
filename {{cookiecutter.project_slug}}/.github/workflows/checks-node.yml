@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
 
 jobs:
   manifest:
@@ -11,8 +15,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        if: inputs.ref == ''
         with:
           persist-credentials: false
+      - uses: actions/checkout@v7
+        if: inputs.ref != ''
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the verified main commit
+        if: inputs.ref != ''
+        env:
+          PINNED_SHA: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          [[ "$PINNED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$PINNED_SHA" HEAD
+          git checkout --detach "$PINNED_SHA"
       - name: Parse aoe-plugin.toml
         run: |
           python3 - <<'PY'
@@ -27,8 +47,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        if: inputs.ref == ''
         with:
           persist-credentials: false
+      - uses: actions/checkout@v7
+        if: inputs.ref != ''
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the verified main commit
+        if: inputs.ref != ''
+        env:
+          PINNED_SHA: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          [[ "$PINNED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git merge-base --is-ancestor "$PINNED_SHA" HEAD
+          git checkout --detach "$PINNED_SHA"
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
