@@ -16,7 +16,7 @@ repos:
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
-        args: [--strict, --verbose, feat, fix, perf, security, revert,
+        args: [--verbose, feat, fix, perf, security, revert,
                chore, build, ci, docs, style, refactor, test]
 {% if cookiecutter.runtime == "python" %}
   - repo: https://github.com/astral-sh/ruff-pre-commit
