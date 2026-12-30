@@ -22,8 +22,6 @@ import shutil
 import sys
 from pathlib import Path
 
-import yaml
-
 RUNTIME = "{{ cookiecutter.runtime }}"
 SLUG = "{{ cookiecutter.project_slug }}"
 VERSION = {{ cookiecutter.version | tojson }}
@@ -45,10 +43,13 @@ def append_gitignore_fragment(project_root: Path, selected_dir: Path) -> None:
 def extend_pre_commit_config(project_root: Path, selected_dir: Path) -> None:
     config = project_root / ".pre-commit-config.yaml"
     fragment = selected_dir / config.name
-    shared = yaml.safe_load(config.read_text(encoding="utf-8"))
-    runtime = yaml.safe_load(fragment.read_text(encoding="utf-8"))
-    shared["repos"].extend(runtime["repos"])
-    config.write_text(yaml.safe_dump(shared, sort_keys=False), encoding="utf-8")
+    shared = config.read_text(encoding="utf-8")
+    fragment_text = fragment.read_text(encoding="utf-8")
+    before, header, hooks = fragment_text.partition("repos:\n")
+    if not header:
+        sys.exit(f"Missing repos list in {fragment}")
+    # The shared repos list is last. Append without rewriting pin comments.
+    config.write_text(f"{shared.rstrip()}\n\n{before}{hooks}", encoding="utf-8")
     fragment.unlink()
 
 
