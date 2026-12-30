@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: eslint
+        name: eslint
+        entry: npx eslint
+        language: system
+        files: \.ts$
+        pass_filenames: false
+        args: ["src"]

@@ -4,7 +4,7 @@ Cookiecutter renders every file in the template (including the runtimes the
 author did not choose) and only then runs this hook from inside the generated
 project directory. This hook:
 
-  1. appends the selected runtime's gitignore fragment to the root .gitignore,
+  1. combines the common and selected runtime configurations,
   2. moves the selected `_runtimes/<runtime>/` contents up to the project root,
   3. deletes the entire `_runtimes/` staging directory,
   4. keeps the selected runtime's checks and fills the release archive name.
@@ -22,6 +22,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import yaml
+
 RUNTIME = "{{ cookiecutter.runtime }}"
 SLUG = "{{ cookiecutter.project_slug }}"
 VERSION = {{ cookiecutter.version | tojson }}
@@ -37,6 +39,16 @@ def append_gitignore_fragment(project_root: Path, selected_dir: Path) -> None:
         out.write("\n")
         out.write(fragment.read_text(encoding="utf-8").rstrip())
         out.write("\n")
+    fragment.unlink()
+
+
+def extend_pre_commit_config(project_root: Path, selected_dir: Path) -> None:
+    config = project_root / ".pre-commit-config.yaml"
+    fragment = selected_dir / config.name
+    shared = yaml.safe_load(config.read_text(encoding="utf-8"))
+    runtime = yaml.safe_load(fragment.read_text(encoding="utf-8"))
+    shared["repos"].extend(runtime["repos"])
+    config.write_text(yaml.safe_dump(shared, sort_keys=False), encoding="utf-8")
     fragment.unlink()
 
 
@@ -79,6 +91,7 @@ def main() -> None:
         sys.exit(f"Missing runtime payload: {selected_dir}")
 
     append_gitignore_fragment(project_root, selected_dir)
+    extend_pre_commit_config(project_root, selected_dir)
     promote_runtime_payload(project_root, selected_dir)
     select_workflows(project_root)
     shutil.rmtree(runtimes_dir)
